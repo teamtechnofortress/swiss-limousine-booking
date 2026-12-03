@@ -106,6 +106,7 @@ final class SettingsSeeder extends Seeder
             'admin_notification_email' => $this->def('company', 'string', '', 'Receives admin alerts such as new bookings and reviews.', false, 'company.manage'),
             'mail_from_address' => $this->def('company', 'string', '', 'Sender address on customer emails. Must be allowed by the SMTP provider.', false, 'company.manage'),
             'mail_from_name' => $this->def('company', 'string', '', 'Sender name shown on customer emails.', false, 'company.manage'),
+            'frontend_languages' => $this->def('languages', 'json', '["en","de","fr","it","es"]', 'Languages available in the customer website language selector. English is always enabled.', false, 'languages.manage'),
         ];
     }
 

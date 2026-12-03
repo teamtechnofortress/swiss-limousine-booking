@@ -16,6 +16,8 @@
     .admin-label { @apply block text-xs font-bold uppercase tracking-[.12em] text-slate-500; }
     .admin-button { @apply inline-flex items-center justify-center rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-3 focus:ring-slate-900/20 disabled:cursor-not-allowed disabled:opacity-50; }
     .admin-button-soft { @apply inline-flex items-center justify-center rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200; }
+    .trip-step-tab-active { @apply border-indigo-600 bg-indigo-600 text-white; }
+    .translation-section-tab-active { @apply border-indigo-600 bg-indigo-600 text-white; }
     .admin-table { @apply min-w-full divide-y divide-slate-100 text-left text-sm; }
     .admin-table th { @apply px-5 py-3 text-[10px] font-bold uppercase tracking-[.12em] text-slate-400; }
     .admin-table td { @apply px-5 py-4 align-middle text-slate-600; }

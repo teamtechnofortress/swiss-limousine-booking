@@ -11,6 +11,13 @@
         </section>
     @endif
 
+    @if($group === 'languages')
+        <section class="mb-6 rounded-2xl border border-indigo-100 bg-indigo-50/60 px-5 py-4">
+            <p class="font-bold text-slate-900">Customer website languages</p>
+            <p class="mt-1 text-sm leading-6 text-slate-600">Choose which languages appear in the frontend language selector. English is required as the default language and cannot be turned off.</p>
+        </section>
+    @endif
+
     <form method="POST" action="{{ route('admin.settings.update', $group) }}" class="admin-card divide-y divide-slate-100 overflow-hidden">
         @csrf
         @method('PUT')
@@ -124,6 +131,18 @@
                             <input class="size-5 rounded border-slate-300 text-slate-950 focus:ring-slate-900" type="checkbox" name="settings[{{ $setting->key }}]" value="1" @checked((bool) $current) @disabled(! $canEdit) @if($group === 'service_area' && $setting->key === 'service_area_enforced') data-service-area-master @endif @if($group === 'service_area' && $setting->key === 'required_location_enabled') data-required-location-toggle @endif @if($group === 'tax' && $setting->key === 'vat_enabled') data-vat-master @endif>
                         </label>
                         @if($setting->key === 'vat_included')<p class="mt-2 text-xs font-semibold leading-5 text-amber-700">Warning: changing this does not recalculate existing vehicle rates. Their entered amounts will be interpreted in the newly selected VAT mode for all future quotes.</p>@endif
+                    @elseif($group === 'languages' && $setting->key === 'frontend_languages')
+                        @php $enabledLanguages = is_array($current) ? $current : []; @endphp
+                        <div class="space-y-2">
+                            @foreach($availableLanguages as $code => $label)
+                                <label class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 @if(! $canEdit) opacity-60 @endif">
+                                    <span class="text-sm font-semibold text-slate-700">{{ $label }} <span class="ml-1 text-xs font-medium uppercase text-slate-400">{{ $code }}</span></span>
+                                    <input class="size-5 rounded border-slate-300 text-slate-950 focus:ring-slate-900" type="checkbox" name="settings[frontend_languages][]" value="{{ $code }}" @checked(in_array($code, $enabledLanguages, true)) @disabled(! $canEdit || $code === 'en')>
+                                </label>
+                            @endforeach
+                        </div>
+                        <input type="hidden" name="settings[frontend_languages][]" value="en">
+                        @error('settings.frontend_languages')<p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
                     @elseif($setting->type === 'json')
                         <textarea id="setting_{{ $setting->key }}" class="admin-input font-mono text-xs" name="settings[{{ $setting->key }}]" rows="4" @disabled(! $canEdit)>{{ is_array($current) ? json_encode($current, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) : $current }}</textarea>
                     @elseif($selectOptions !== [])

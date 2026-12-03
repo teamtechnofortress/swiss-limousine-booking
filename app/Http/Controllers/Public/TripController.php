@@ -11,6 +11,7 @@ use App\Services\Trips\TripSlotService;
 use App\Services\Trips\TripQuoteService;
 use App\Services\Trips\TripContentData;
 use App\Services\Trips\TripBookingConfiguration;
+use App\Services\Trips\TripPublicTranslationResolver;
 use App\Http\Requests\Public\StoreTripQuoteRequest;
 use App\Http\Resources\QuoteResource;
 use Carbon\CarbonImmutable;
@@ -22,53 +23,63 @@ final class TripController extends Controller
 {
     public function __construct(private readonly TripBookingConfiguration $bookingConfiguration) {}
 
-    public function index(Request $request, SettingsService $settings): JsonResponse
+    public function index(Request $request, SettingsService $settings, TripPublicTranslationResolver $translations): JsonResponse
     {
         abort_unless($settings->bool('trips_enabled'), 404);
+        $locale = $request->query('locale');
 
-        return response()->json(['data' => $this->listingCards($request->boolean('featured'))]);
+        return response()->json([
+            'data' => $this->listingCards($request->boolean('featured'), $locale, $translations),
+            'meta' => $translations->requestMeta($locale),
+        ]);
     }
 
     /** A dedicated, cache-friendly endpoint for homepage and featured-trip sections. */
-    public function featured(SettingsService $settings): JsonResponse
+    public function featured(Request $request, SettingsService $settings, TripPublicTranslationResolver $translations): JsonResponse
     {
         abort_unless($settings->bool('trips_enabled'), 404);
+        $locale = $request->query('locale');
 
-        return response()->json(['data' => $this->listingCards(featured: true)]);
+        return response()->json([
+            'data' => $this->listingCards(true, $locale, $translations),
+            'meta' => $translations->requestMeta($locale),
+        ]);
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    private function listingCards(bool $featured): Collection
+    private function listingCards(bool $featured, mixed $locale, TripPublicTranslationResolver $translations): Collection
     {
         return Trip::query()->published()
             ->when($featured, fn ($q) => $q->where('is_featured', true))
             ->with([
                 'media',
+                'translations',
                 'prices' => fn ($prices) => $prices->where('is_active', true)
                     ->whereHas('vehicle', fn ($vehicles) => $vehicles->where('is_active', true)->whereHas('category', fn ($categories) => $categories->where('is_active', true)))
                     ->whereHas('pickupLocation', fn ($locations) => $locations->where('is_active', true)->whereNull('locations.deleted_at')),
             ])
             ->orderBy('sort_order')->orderBy('title')->get()
-            ->map(fn (Trip $trip) => $this->card($trip))
+            ->map(fn (Trip $trip) => $this->card($trip, $translations->resolve($trip, $locale)))
             ->values();
     }
 
-    public function show(string $slug, SettingsService $settings): JsonResponse
+    public function show(string $slug, Request $request, SettingsService $settings, TripPublicTranslationResolver $translations): JsonResponse
     {
         abort_unless($settings->bool('trips_enabled'), 404);
         $trip = Trip::query()->published()->where('slug', $slug)->with('media')->firstOrFail();
         $booking = $this->bookingConfiguration->forTrip($trip);
         $content = TripContentData::forTrip($trip);
+        $localized = $translations->resolve($trip, $request->query('locale'));
 
         return response()->json(['data' => [
             'slug' => $trip->slug,
-            'title' => $trip->title,
-            'subtitle' => $trip->subtitle,
-            'summary' => $trip->summary,
-            'description_html' => $trip->description,
+            'title' => $localized['title'],
+            'subtitle' => $localized['subtitle'],
+            'summary' => $localized['summary'],
+            'description_html' => $localized['description_html'],
             'hero_image_url' => $content['hero_image_url'] ?? null,
             'faqs' => $trip->faqs,
-            'region' => $trip->region,
+            'region' => $localized['region'],
             'cover_url' => $trip->coverUrl(),
             'gallery' => $trip->galleryMedia()->map(fn ($media) => ['id' => $media->id, 'url' => $media->getUrl()])->all(),
             // An enquiry is always available. This only controls whether the customer may
@@ -81,6 +92,10 @@ final class TripController extends Controller
                 'departure_locations' => $booking['pickup']['locations'],
                 'starting_from_price_minor' => $booking['pricing']['starting_from_price_minor'],
             ],
+        ], 'meta' => [
+            'requested_locale' => $localized['requested_locale'],
+            'locale' => $localized['locale'],
+            'fallback_locale' => $localized['fallback_locale'],
         ]]);
     }
 
@@ -151,18 +166,19 @@ final class TripController extends Controller
     }
 
     /** @return array<string,mixed> */
-    private function card(Trip $trip): array
+    /** @param array<string,mixed> $localized */
+    private function card(Trip $trip, array $localized): array
     {
         $originalCoverUrl = $trip->coverUrl();
 
         return [
             'slug' => $trip->slug,
-            'title' => $trip->title,
-            'subtitle' => $trip->subtitle,
-            'summary' => $trip->summary,
-            'description_html' => $trip->description,
+            'title' => $localized['title'],
+            'subtitle' => $localized['subtitle'],
+            'summary' => $localized['summary'],
+            'description_html' => $localized['description_html'],
             'hero_image_url' => TripContentData::forTrip($trip)['hero_image_url'] ?? null,
-            'region' => $trip->region,
+            'region' => $localized['region'],
             'pricing_mode' => $trip->pricing_mode,
             'starting_from_price_minor' => $trip->pricing_mode === 'fixed' ? $trip->prices->min('price_minor') : null,
             // Kept for existing clients; this is the original, full-resolution upload.

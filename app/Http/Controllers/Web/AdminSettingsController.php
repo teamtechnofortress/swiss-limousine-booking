@@ -40,6 +40,16 @@ final class AdminSettingsController extends Controller
         'pricing' => 'Pricing & quotes',
         'bookings' => 'Booking rules',
         'security' => 'Security',
+        'languages' => 'Frontend languages',
+    ];
+
+    /** @var array<string, string> */
+    private const FRONTEND_LANGUAGES = [
+        'en' => 'English',
+        'de' => 'German',
+        'fr' => 'French',
+        'it' => 'Italian',
+        'es' => 'Spanish',
     ];
 
     public function __construct(
@@ -114,6 +124,9 @@ final class AdminSettingsController extends Controller
             ];
             $settings = $settings->sortBy(fn (Setting $setting): int => $order[$setting->key] ?? 100)->values();
         }
+        if ($group === 'languages') {
+            $settings = $settings->sortBy(fn (Setting $setting): int => $setting->key === 'frontend_languages' ? 0 : 100)->values();
+        }
 
         $values = $this->settings->all();
 
@@ -132,6 +145,7 @@ final class AdminSettingsController extends Controller
                 : null,
             // Use the host of the admin site currently being visited, including any subdirectory.
             'stripeWebhookUrl' => url(route('webhooks.payments', ['provider' => 'stripe'], false)),
+            'availableLanguages' => self::FRONTEND_LANGUAGES,
         ]);
     }
 
@@ -302,6 +316,10 @@ final class AdminSettingsController extends Controller
             return $url;
         }
 
+        if ($setting->key === 'frontend_languages') {
+            return $this->frontendLanguages(is_array($value) ? $value : $this->jsonValue($setting->key, $value));
+        }
+
         return match ($setting->type) {
             'bool' => $value === '1' || $value === 1 || $value === true,
             'int', 'money' => filter_var($value, FILTER_VALIDATE_INT) !== false ? (int) $value : throw ValidationException::withMessages([$setting->key => 'Enter a whole number.']),
@@ -359,6 +377,24 @@ final class AdminSettingsController extends Controller
         ksort($normalised);
 
         return $normalised;
+    }
+
+    /** @param array<mixed> $languages @return list<string> */
+    private function frontendLanguages(array $languages): array
+    {
+        if (! array_is_list($languages)) {
+            throw ValidationException::withMessages(['settings.frontend_languages' => 'Choose supported languages.']);
+        }
+
+        $languages = array_values(array_unique(array_map(fn (mixed $language): string => strtolower(trim((string) $language)), $languages)));
+        if (array_diff($languages, array_keys(self::FRONTEND_LANGUAGES)) !== []) {
+            throw ValidationException::withMessages(['settings.frontend_languages' => 'One or more selected languages are not supported.']);
+        }
+        if (! in_array('en', $languages, true)) {
+            throw ValidationException::withMessages(['settings.frontend_languages' => 'English must always remain enabled.']);
+        }
+
+        return array_values(array_filter(array_keys(self::FRONTEND_LANGUAGES), fn (string $code): bool => in_array($code, $languages, true)));
     }
 
     /** @param array<string, mixed> $values */

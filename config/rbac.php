@@ -61,6 +61,7 @@ return [
             'pricing.manage' => 'Manage pricing and quote rules',
             'tax.manage' => 'Manage tax and VAT settings',
             'company.manage' => 'Manage company details',
+            'languages.manage' => 'Manage frontend languages',
             'notifications.manage' => 'Manage notification templates',
             'integrations.view' => 'View integrations',
             'integrations.manage' => 'Manage integrations and credentials',
@@ -91,7 +92,7 @@ return [
                 'payments.view', 'payments.mark_paid', 'payments.refund',
                 'fleet.manage', 'locations.manage', 'routes.manage', 'trips.manage', 'service_area.manage',
                 'payment_methods.manage', 'pricing.manage',
-                'reports.tax.view', 'company.manage', 'notifications.manage', 'audit.view',
+                'reports.tax.view', 'company.manage', 'languages.manage', 'notifications.manage', 'audit.view',
             ],
         ],
         'dispatcher' => [

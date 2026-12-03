@@ -29,4 +29,14 @@ final class PublicConfigTest extends TestCase
             ->assertJsonPath('data.service_area.enforced', false)
             ->assertJsonPath('data.service_area.allowed_countries', ['CH', 'DE', 'FR']);
     }
+
+    public function test_it_exposes_the_enabled_frontend_languages(): void
+    {
+        $settings = app(SettingsService::class);
+        $settings->update('frontend_languages', ['en', 'de', 'fr']);
+
+        $this->getJson('/api/public/config')
+            ->assertOk()
+            ->assertJsonPath('data.languages', ['en', 'de', 'fr']);
+    }
 }

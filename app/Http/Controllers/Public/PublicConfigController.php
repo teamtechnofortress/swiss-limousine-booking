@@ -30,6 +30,7 @@ final class PublicConfigController extends Controller
             ],
             'google_browser_key' => $settings->string('google_browser_key'),
             'currency' => $settings->string('currency'),
+            'languages' => $settings->list('frontend_languages') ?: ['en'],
             // This is browser-safe configuration used to constrain the customer
             // autocomplete UI. Quote and booking requests still enforce the same
             // country list server-side.

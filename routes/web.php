@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\AdminLocationController;
 use App\Http\Controllers\Web\AdminPaymentController;
 use App\Http\Controllers\Web\AdminSettingsController;
 use App\Http\Controllers\Web\AdminTripController;
+use App\Http\Controllers\Web\AdminTripTranslationController;
 use App\Http\Controllers\Web\AdminUserController;
 use App\Http\Controllers\Web\AdminVehicleCategoryController;
 use App\Http\Controllers\Web\AdminVehicleController;
@@ -62,6 +63,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('trips', [AdminTripController::class, 'store'])->name('trips.store');
             Route::put('trips/reorder', [AdminTripController::class, 'reorder'])->name('trips.reorder');
             Route::get('trips/{trip}/edit', [AdminTripController::class, 'edit'])->name('trips.edit');
+            Route::get('trips/{trip}/translations', [AdminTripTranslationController::class, 'edit'])->name('trips.translations.edit');
+            Route::put('trips/{trip}/translations', [AdminTripTranslationController::class, 'update'])->name('trips.translations.update');
             Route::patch('trips/{trip}', [AdminTripController::class, 'update'])->name('trips.update');
             Route::delete('trips/{trip}', [AdminTripController::class, 'destroy'])->name('trips.destroy');
             Route::put('trips/{trip}/featured', [AdminTripController::class, 'featured'])->name('trips.featured');

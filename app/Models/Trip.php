@@ -35,6 +35,7 @@ class Trip extends Model implements HasMedia
     public function enquiries(): HasMany { return $this->hasMany(Enquiry::class); }
     public function bookings(): HasMany { return $this->hasMany(Booking::class); }
     public function tripLocations(): HasMany { return $this->hasMany(TripLocation::class)->orderBy('sort_order'); }
+    public function translations(): HasMany { return $this->hasMany(TripTranslation::class); }
 
     public function scopePublished(Builder $query): Builder { return $query->where('status', 'published'); }
 

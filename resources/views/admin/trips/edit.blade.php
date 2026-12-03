@@ -1,9 +1,42 @@
 <x-layouts.admin :title="$trip->title">
-    <div class="mb-7 flex flex-col justify-between gap-4 xl:flex-row xl:items-end"><div><a href="{{ route('admin.trips.index') }}" class="text-sm font-bold text-indigo-700">← Trips</a><p class="mt-5 text-xs font-bold uppercase tracking-[.16em] text-indigo-600">Trip editor</p><h1 class="mt-1 text-2xl font-bold text-slate-950">{{ $trip->title }}</h1><p class="mt-2 text-sm text-slate-500">A tour only becomes public after every required item below is ready.</p></div><div class="flex flex-wrap gap-2"><a href="{{ route('admin.bookings.index', ['trip_id' => $trip->id]) }}" class="admin-button-soft">View {{ $trip->bookings_count }} {{ str('booking')->plural($trip->bookings_count) }}</a><form method="POST" action="{{ route('admin.trips.status',$trip) }}" class="flex gap-2">@csrf @method('PUT')@if($trip->status !== 'published')<button name="action" value="publish" class="admin-button">Publish trip</button>@else<button name="action" value="unpublish" class="admin-button-soft">Unpublish</button>@endif<button name="action" value="archive" class="admin-button-soft">Archive</button></form>@if($trip->bookings_count === 0)<form method="POST" action="{{ route('admin.trips.destroy', $trip) }}" onsubmit="return confirm('Delete this trip? This can be restored only from the database.');">@csrf @method('DELETE')<button class="admin-button-soft !border-rose-200 !text-rose-700 hover:!bg-rose-50">Delete trip</button></form>@else<span class="self-center text-xs font-medium text-slate-400" title="Trips with bookings must be archived to preserve booking history.">Delete unavailable: booking history</span>@endif</div></div>
-    <nav class="mb-5 flex flex-wrap gap-2" aria-label="Trip editor steps">
+    <div class="mb-7 flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
+        <div class="min-w-0">
+            <a href="{{ route('admin.trips.index') }}" class="text-sm font-bold text-indigo-700">← Trips</a>
+            <p class="mt-5 text-xs font-bold uppercase tracking-[.16em] text-indigo-600">Trip editor</p>
+            <h1 class="mt-1 text-2xl font-bold text-slate-950">{{ $trip->title }} <a href="{{ route('admin.bookings.index', ['trip_id' => $trip->id]) }}" class="ml-2 whitespace-nowrap text-sm font-bold text-indigo-600 underline decoration-indigo-300 underline-offset-4 hover:text-indigo-800">View {{ $trip->bookings_count }} {{ str('booking')->plural($trip->bookings_count) }}</a></h1>
+            <p class="mt-2 text-sm text-slate-500">A tour only becomes public after every required item below is ready.</p>
+        </div>
+        <div class="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 xl:shrink-0">
+            <form method="POST" action="{{ route('admin.trips.status', $trip) }}" class="flex shrink-0 gap-2">
+                @csrf
+                @method('PUT')
+                @if($trip->status === 'published')
+                    <button name="action" value="unpublish" class="admin-button-soft whitespace-nowrap">Unpublish</button>
+                @elseif($trip->status === 'archived')
+                    <button name="action" value="unarchive" class="admin-button-soft whitespace-nowrap">Unarchive</button>
+                @else
+                    <button name="action" value="publish" class="admin-button whitespace-nowrap">Publish trip</button>
+                @endif
+                @if($trip->status !== 'archived')
+                    <button name="action" value="archive" class="admin-button-soft whitespace-nowrap">Archive</button>
+                @endif
+            </form>
+            @if($trip->bookings_count === 0)
+                <form method="POST" action="{{ route('admin.trips.destroy', $trip) }}" onsubmit="return confirm('Delete this trip? This can be restored only from the database.');">
+                    @csrf
+                    @method('DELETE')
+                    <button class="admin-button-soft whitespace-nowrap !border-rose-200 !text-rose-700 hover:!bg-rose-50">Delete trip</button>
+                </form>
+            @else
+                <span class="whitespace-nowrap text-xs font-medium text-slate-400" title="Trips with bookings must be archived to preserve booking history.">Delete unavailable</span>
+            @endif
+        </div>
+    </div>
+    <nav class="mb-5 flex flex-wrap items-center gap-2" aria-label="Trip editor steps">
         @foreach(['overview' => '1. Overview', 'locations' => '2. Locations', 'content' => '3. Content','faqs' => '4. FAQs', 'departures' => '5. Duration & departures', 'pricing' => '6. Pricing', 'publish' => '7. Publish'] as $step => $label)
-            <button type="button" data-trip-tab="{{ $step }}" class="rounded-lg border border-indigo-100 bg-white px-3 py-2 text-sm font-bold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700">{{ $label }}</button>
+            <button type="button" data-trip-tab="{{ $step }}" class="trip-step-tab rounded-lg border border-indigo-100 bg-white px-3 py-2 text-sm font-bold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700">{{ $label }}</button>
         @endforeach
+        <a href="{{ route('admin.trips.translations.edit', $trip) }}" class="ml-auto inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm font-bold text-indigo-700 shadow-sm transition hover:border-indigo-400 hover:bg-indigo-50" title="Manage language translations"><span aria-hidden="true">🌐</span><span>Manage translations</span></a>
     </nav>
     <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-4" aria-label="Trip readiness and online booking status">
         <div class="flex flex-wrap items-center gap-2">
@@ -14,14 +47,11 @@
             @endforeach
             <span class="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold {{ $bookingConfiguration['start_booking_allowed'] ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-900' }}"><span class="size-1.5 rounded-full {{ $bookingConfiguration['start_booking_allowed'] ? 'bg-emerald-500' : 'bg-amber-500' }}"></span><span>Online booking</span><span class="font-bold {{ $bookingConfiguration['start_booking_allowed'] ? 'text-emerald-700' : 'text-amber-800' }}">{{ $bookingConfiguration['start_booking_allowed'] ? ($trip->status === 'published' ? 'Available' : 'Ready to publish') : 'Unavailable' }}</span></span>
         </div>
-        <p class="mt-3 border-t border-slate-100 pt-3 text-sm leading-6 {{ $bookingConfiguration['start_booking_allowed'] ? 'text-slate-600' : 'text-amber-900' }}">
-            @if($bookingConfiguration['start_booking_allowed'])
-                {{ $trip->status === 'published' ? 'Customers can request a live quote for this trip.' : 'The booking setup is complete; publish this trip to let customers request a live quote.' }}
-            @else
-                <span class="font-bold">Online booking needs attention:</span> {{ $bookingConfiguration['reason_message'] }}
-            @endif
-        </p>
     </section>
+    <div class="mb-6 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm leading-6 {{ $bookingConfiguration['start_booking_allowed'] ? 'border-slate-200 bg-slate-50 text-slate-600' : 'border-amber-200 bg-amber-50 text-amber-900' }}" role="note">
+        <span class="mt-1 text-xs font-bold uppercase tracking-[.12em] {{ $bookingConfiguration['start_booking_allowed'] ? 'text-slate-400' : 'text-amber-700' }}">Note</span>
+        <p>@if($bookingConfiguration['start_booking_allowed']){{ $trip->status === 'published' ? 'Customers can request a live quote for this trip.' : 'The booking setup is complete; publish this trip to let customers request a live quote.' }}@else<span class="font-bold">Online booking needs attention:</span> {{ $bookingConfiguration['reason_message'] }}@endif</p>
+    </div>
     <div data-trip-editor class="space-y-6">
         <div class="space-y-6">
         @include('admin.trips.partials.media-manager', ['trip' => $trip])
@@ -158,7 +188,7 @@
 
         (() => {
             const tabs=[...document.querySelectorAll('[data-trip-tab]')], panels=[...document.querySelectorAll('[data-trip-step]')], pickupToggle=document.querySelector('[data-trip-pickup-toggle]'), pickupScope=document.querySelector('[data-trip-pickup-scope]'), allowedSteps=new Set(tabs.map(tab=>tab.dataset.tripTab));
-            const show=requestedStep=>{const step=allowedSteps.has(requestedStep)?requestedStep:'overview';panels.forEach(panel=>{panel.hidden=panel.dataset.tripStep!==step;if(panel.tagName==='DETAILS'&&!panel.matches('[data-trip-media]')){panel.open=true;panel.querySelector(':scope > summary')?.setAttribute('hidden','hidden');}});tabs.forEach(tab=>tab.className=`rounded-lg border px-3 py-2 text-sm font-bold transition ${tab.dataset.tripTab===step?'border-indigo-600 bg-indigo-600 text-white':'border-indigo-100 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700'}`);const url=new URL(window.location.href);url.searchParams.set('step',step);url.hash=step;history.replaceState(null,'',url)};
+            const show=requestedStep=>{const step=allowedSteps.has(requestedStep)?requestedStep:'overview';panels.forEach(panel=>{panel.hidden=panel.dataset.tripStep!==step;if(panel.tagName==='DETAILS'&&!panel.matches('[data-trip-media]')){panel.open=true;panel.querySelector(':scope > summary')?.setAttribute('hidden','hidden');}});tabs.forEach(tab=>{const active=tab.dataset.tripTab===step;tab.classList.toggle('trip-step-tab-active',active);tab.classList.toggle('border-indigo-100',!active);tab.classList.toggle('bg-white',!active);tab.classList.toggle('text-slate-600',!active);});const url=new URL(window.location.href);url.searchParams.set('step',step);url.hash=step;history.replaceState(null,'',url)};
             const syncPickups=()=>{if(!pickupToggle||!pickupScope)return;pickupScope.inert=!pickupToggle.checked;pickupScope.classList.toggle('pointer-events-none',!pickupToggle.checked);pickupScope.classList.toggle('opacity-40',!pickupToggle.checked);pickupToggle.closest('label').querySelector('span').textContent=pickupToggle.checked?'Enabled':'Disabled'};
 
             document.addEventListener('change',event=>{if(event.target.matches('#trip-prices select[name$="[vehicle_id]"]'))syncTripPrices();});

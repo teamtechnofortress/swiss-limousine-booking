@@ -4,6 +4,7 @@ namespace Tests\Feature\Public;
 
 use App\Models\Location;
 use App\Models\Trip;
+use App\Models\TripTranslation;
 use App\Models\TripPrice;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
@@ -108,6 +109,33 @@ final class TripDetailsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.booking.start_booking_allowed', false)
             ->assertJsonPath('data.booking.reason', 'fixed_pricing_configuration_required');
+    }
+
+    public function test_trip_detail_uses_the_requested_translation_and_falls_back_per_field(): void
+    {
+        $trip = $this->publishedTrip(['content_data' => ['overview' => 'English overview']]);
+        TripTranslation::query()->create([
+            'trip_id' => $trip->id,
+            'locale' => 'de',
+            'title' => 'Erlebnis Vierwaldstättersee',
+            'content_data' => ['overview' => 'Deutsche Übersicht'],
+        ]);
+
+        $this->getJson("/api/public/trips/{$trip->slug}?locale=de")
+            ->assertOk()
+            ->assertJsonPath('data.title', 'Erlebnis Vierwaldstättersee')
+            ->assertJsonPath('data.summary', 'A private day trip around Lake Lucerne.')
+            ->assertJsonPath('meta.requested_locale', 'de')
+            ->assertJsonPath('meta.locale', 'de')
+            ->assertJsonPath('meta.fallback_locale', null)
+            ->assertSee('Deutsche Übersicht', false);
+
+        $this->getJson("/api/public/trips/{$trip->slug}?locale=fr")
+            ->assertOk()
+            ->assertJsonPath('data.title', 'Lake Lucerne Experience')
+            ->assertJsonPath('meta.requested_locale', 'fr')
+            ->assertJsonPath('meta.locale', 'en')
+            ->assertJsonPath('meta.fallback_locale', 'en');
     }
 
     public function test_an_enquiry_only_trip_hides_online_booking_but_still_accepts_enquiries(): void
