@@ -15,6 +15,7 @@ final class TripSeeder extends Seeder
             LucerneTitlisDayTripSeeder::class,
             ChocolateWaterfallDayTripSeeder::class,
             FourCountriesFiveStopsDayTripSeeder::class,
+            SwitzerlandLiechtensteinBeautifulDaySeeder::class,
         ]);
     }
 }
