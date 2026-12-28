@@ -75,7 +75,9 @@
                             <div style="margin-top:22px;padding:16px;background:#f7f9fb;border-radius:10px;">
                                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                                     <tr><td style="padding:3px 0;color:#7b8799;font-size:13px;">Net amount</td><td align="right" style="padding:3px 0;color:#172033;font-size:13px;">{{ $net }}</td></tr>
-                                    @if($vat)<tr><td style="padding:3px 0;color:#7b8799;font-size:13px;">VAT{{ $vatRate ? ' '.$vatRate : '' }}</td><td align="right" style="padding:3px 0;color:#172033;font-size:13px;">{{ $vat }}</td></tr>@endif
+                                    @if($vat)
+                                        <tr><td style="padding:3px 0;color:#7b8799;font-size:13px;">VAT{{ $vatRate ? ' '.$vatRate : '' }}</td><td align="right" style="padding:3px 0;color:#172033;font-size:13px;">{{ $vat }}</td></tr>
+                                    @endif
                                     <tr><td style="padding:11px 0 3px;border-top:1px solid #e4e9f0;color:#172033;font-size:14px;font-weight:700;">Total</td><td align="right" style="padding:11px 0 3px;border-top:1px solid #e4e9f0;color:#172033;font-size:16px;font-weight:700;">{{ $total }}</td></tr>
                                 </table>
                             </div>
@@ -85,7 +87,10 @@
                 <tr>
                     <td style="padding:22px 10px 0;text-align:center;">
                         <p style="margin:0;color:#7b8799;font-size:12px;line-height:1.7;">Need help with your journey? Reply to this email or contact {{ $companyEmail ?: $brandName }}.</p>
-                        <p style="margin:8px 0 0;color:#a0a9b6;font-size:11px;line-height:1.6;">{{ $companyLegalName ?: $brandName }}@if($companyAddress) · {{ $companyAddress }}@endif@if($companyPhone) · {{ $companyPhone }}@endif</p>
+                        <p style="margin:8px 0 0;color:#a0a9b6;font-size:11px;line-height:1.6;">{{ $companyLegalName ?: $brandName }}
+                            @if($companyAddress) · {{ $companyAddress }} @endif
+                            @if($companyPhone) · {{ $companyPhone }} @endif
+                        </p>
                     </td>
                 </tr>
             </table>
