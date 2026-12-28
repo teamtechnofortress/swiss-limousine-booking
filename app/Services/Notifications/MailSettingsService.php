@@ -48,12 +48,12 @@ final class MailSettingsService
         Mail::purge('log');
     }
 
-    public function send(string $to, string $subject, string $body, ?string $replyTo = null): void
+    public function send(string $to, string $subject, string $html, string $text, ?string $replyTo = null): void
     {
         $this->apply();
 
-        Mail::raw($body, function (Message $message) use ($to, $subject, $replyTo): void {
-            $message->to($to)->subject($subject);
+        Mail::send([], [], function (Message $message) use ($to, $subject, $html, $text, $replyTo): void {
+            $message->to($to)->subject($subject)->html($html)->text($text);
 
             if ($replyTo !== null && $replyTo !== '') {
                 $message->replyTo($replyTo);

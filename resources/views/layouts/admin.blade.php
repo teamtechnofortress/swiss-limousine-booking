@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ isset($title) ? $title.' · ' : '' }}Swiss Limousine Admin</title>
+    <title>{{ isset($title) ? $title.' · ' : '' }}{{ $brandName }} Admin</title>
     @if(file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @else
@@ -15,8 +15,12 @@
 <div class="admin-shell min-h-screen lg:grid lg:grid-cols-[272px_1fr]">
     <aside class="admin-sidebar hidden min-h-screen flex-col bg-slate-950 px-4 py-6 text-slate-300 lg:flex">
         <a href="{{ route('admin.dashboard') }}" class="mb-10 flex items-center gap-3 px-3 text-white">
-            <span class="grid size-10 place-items-center rounded-xl bg-amber-400 text-lg font-black text-slate-950">SL</span>
-            <span><span class="block text-sm font-semibold tracking-wide">SWISS LIMOUSINE</span><span class="text-xs text-slate-500">Operations console</span></span>
+            @if($brandLogo)
+                <span class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1"><img src="{{ $brandLogo }}" alt="{{ $brandName }} logo" class="size-full object-contain"></span>
+            @else
+                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-400 text-lg font-black text-slate-950">{{ str($brandName)->substr(0, 2)->upper() }}</span>
+            @endif
+            <span class="min-w-0"><span class="block truncate text-sm font-semibold tracking-wide">{{ $brandName }}</span><span class="text-xs text-slate-500">Operations console</span></span>
         </a>
         <nav class="space-y-1 text-sm">
             <x-admin.nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')" icon="grid">Overview</x-admin.nav-link>
@@ -57,7 +61,7 @@
                         <form method="POST" action="{{ route('admin.logout') }}" class="mt-1 border-t border-slate-100 pt-1">@csrf<button class="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-500 hover:bg-slate-50">Sign out</button></form>
                     </nav>
                 </details>
-                <div><p class="text-xs font-semibold uppercase tracking-[.16em] text-slate-400">Swiss Limousine</p><h1 class="truncate text-lg font-bold text-slate-950">{{ $title ?? 'Overview' }}</h1></div>
+                <div><p class="truncate text-xs font-semibold uppercase tracking-[.16em] text-slate-400">{{ $brandName }}</p><h1 class="truncate text-lg font-bold text-slate-950">{{ $title ?? 'Overview' }}</h1></div>
             </div>
             <div class="flex items-center gap-3"><span class="hidden rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500 sm:block">{{ now('Europe/Zurich')->format('D, d M') }}</span>@can('enquiries.view')<a href="{{ route('admin.enquiries.index', ['unread' => 1]) }}" title="Unread enquiries" class="grid size-9 place-items-center rounded-full bg-white text-amber-600 shadow-sm ring-1 ring-slate-200 transition hover:text-amber-700">●</a>@else @can('bookings.view')<a href="{{ route('admin.bookings.index', ['unseen' => 1]) }}" title="Unseen bookings" class="grid size-9 place-items-center rounded-full bg-white text-slate-500 shadow-sm ring-1 ring-slate-200 transition hover:text-slate-900">●</a>@endcan @endcan</div>
         </header>

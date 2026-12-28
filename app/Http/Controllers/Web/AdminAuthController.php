@@ -9,12 +9,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use App\Services\Settings\SettingsService;
 
 final class AdminAuthController extends Controller
 {
-    public function create(): View
+    public function create(SettingsService $settings): View
     {
-        return view('admin.auth.login');
+        return view('admin.auth.login', [
+            'brandName' => $settings->string('site_name')
+                ?: $settings->string('company_legal_name')
+                ?: 'Swiss Limousine',
+            'brandLogo' => $settings->string('site_logo_url') ?: null,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
