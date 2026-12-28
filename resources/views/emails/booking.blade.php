@@ -6,88 +6,132 @@
     <meta name="x-apple-disable-message-reformatting">
     <title>{{ $subject }}</title>
 </head>
-<body style="margin:0;background:#f3f5f8;color:#172033;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+<body style="margin:0;background:#f4f6f8;color:#142033;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{{ $preheader }}</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f3f5f8;">
+
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f6f8;">
     <tr>
-        <td align="center" style="padding:28px 14px 40px;">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:640px;">
+        <td align="center" style="padding:28px 12px 44px;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:680px;">
                 <tr>
-                    <td style="padding:0 8px 18px;">
+                    <td style="padding:0 10px 18px;">
                         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                             <tr>
                                 <td style="vertical-align:middle;">
                                     @if($brandLogo)
                                         <img src="{{ $brandLogo }}" alt="{{ $brandName }}" style="display:block;max-width:190px;max-height:48px;width:auto;height:auto;">
                                     @else
-                                        <div style="display:inline-block;background:#f2b94b;color:#172033;border-radius:12px;padding:10px 12px;font-size:16px;font-weight:700;letter-spacing:.5px;">{{ str($brandName)->substr(0, 2)->upper() }}</div>
-                                        <span style="margin-left:10px;color:#172033;font-size:15px;font-weight:700;vertical-align:middle;">{{ $brandName }}</span>
+                                        <span style="display:inline-block;background:#f2bd3d;border-radius:10px;color:#142033;font-size:15px;font-weight:700;letter-spacing:.8px;padding:11px 12px;">{{ str($brandName)->substr(0, 2)->upper() }}</span>
+                                        <span style="margin-left:10px;color:#142033;font-size:15px;font-weight:700;vertical-align:middle;">{{ $brandName }}</span>
                                     @endif
                                 </td>
-                                <td align="right" style="color:#7b8799;font-size:12px;vertical-align:middle;">Booking confirmation</td>
+                                <td align="right" style="color:#7a8797;font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;vertical-align:middle;">Travel receipt</td>
                             </tr>
                         </table>
                     </td>
                 </tr>
+
                 <tr>
-                    <td style="background:#ffffff;border:1px solid #e4e9f0;border-radius:18px;overflow:hidden;">
-                        <div style="height:6px;background:#172033;"></div>
-                        <div style="padding:34px 34px 12px;">
-                            <div style="display:inline-block;padding:7px 11px;border-radius:999px;background:{{ $status['background'] }};color:{{ $status['color'] }};font-size:12px;font-weight:700;letter-spacing:.3px;">{{ $status['label'] }}</div>
-                            <h1 style="margin:16px 0 10px;color:#172033;font-size:28px;line-height:1.2;letter-spacing:-.5px;">{{ $status['heading'] }}</h1>
-                            <p style="margin:0;color:#5c687a;font-size:15px;line-height:1.7;">Hello {{ $customerName }},<br>{{ $status['message'] }}</p>
-                        </div>
+                    <td style="overflow:hidden;border:1px solid #e2e7ed;border-radius:18px;background:#ffffff;">
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                                <td style="height:7px;background:#f2bd3d;font-size:0;line-height:0;">&nbsp;</td>
+                            </tr>
+                            <tr>
+                                <td style="background:#101d30;padding:34px 38px 32px;text-align:center;">
+                                    <div style="display:inline-block;width:48px;height:48px;border-radius:50%;background:#3fc765;color:#ffffff;font-size:25px;font-weight:700;line-height:48px;">✓</div>
+                                    <p style="margin:17px 0 7px;color:#f2bd3d;font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;">{{ $status['label'] }}</p>
+                                    <h1 style="margin:0;color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:400;line-height:1.25;">{{ $status['heading'] }}</h1>
+                                    <p style="margin:10px auto 0;max-width:480px;color:#cbd5e1;font-size:14px;line-height:1.65;">{{ $status['message'] }}</p>
+                                </td>
+                            </tr>
+                        </table>
 
-                        @if($actionUrl)
-                            <div style="padding:18px 34px 28px;">
-                                <a href="{{ $actionUrl }}" style="display:inline-block;background:#172033;border-radius:9px;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;padding:14px 20px;">{{ $actionLabel }}</a>
-                                @if($actionNote)<p style="margin:12px 0 0;color:#7b8799;font-size:12px;line-height:1.6;">{{ $actionNote }}</p>@endif
-                            </div>
-                        @endif
-
-                        <div style="margin:0 34px;border-top:1px solid #e8edf2;"></div>
-                        <div style="padding:26px 34px 30px;">
-                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                        <div style="padding:28px 38px 0;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #bcefc9;border-radius:12px;background:#effcf3;">
                                 <tr>
-                                    <td><p style="margin:0;color:#7b8799;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Booking reference</p><p style="margin:6px 0 0;color:#172033;font-size:18px;font-weight:700;">{{ $reference }}</p></td>
-                                    <td align="right"><p style="margin:0;color:#7b8799;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Total</p><p style="margin:6px 0 0;color:#172033;font-size:18px;font-weight:700;">{{ $total }}</p></td>
+                                    <td style="padding:15px 17px;">
+                                        <p style="margin:0 0 5px;color:#4f7660;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Booking reference</p>
+                                        <p style="margin:0;color:#142033;font-size:18px;font-weight:700;letter-spacing:.7px;">{{ $reference }}</p>
+                                    </td>
+                                    <td align="right" style="padding:15px 17px;">
+                                        <p style="margin:0 0 5px;color:#4f7660;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Amount paid / due</p>
+                                        <p style="margin:0;color:#142033;font-size:18px;font-weight:700;">{{ $total }}</p>
+                                    </td>
                                 </tr>
                             </table>
+                        </div>
 
-                            <h2 style="margin:30px 0 12px;color:#172033;font-size:16px;">Journey details</h2>
-                            @foreach($legs as $leg)
-                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:10px;border:1px solid #e4e9f0;border-radius:10px;">
+                        <div style="padding:30px 38px 34px;">
+                            <p style="margin:0 0 14px;color:#142033;font-family:Georgia,'Times New Roman',serif;font-size:22px;">Hello {{ $customerName }},</p>
+                            <p style="margin:0;color:#5c697b;font-size:14px;line-height:1.7;">Thank you for choosing {{ $brandName }}. Here is your complete journey receipt and booking information.</p>
+
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:28px;border-collapse:separate;border-spacing:0;">
+                                <tr>
+                                    <td colspan="2" style="border-radius:9px 9px 0 0;background:#101d30;padding:12px 16px;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Your journey</td>
+                                </tr>
+                                @foreach($legs as $leg)
                                     <tr>
-                                        <td style="padding:15px 16px;">
-                                            <p style="margin:0 0 8px;color:#172033;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;">{{ $leg['direction'] }} · {{ $leg['date'] }}</p>
-                                            <p style="margin:0;color:#5c687a;font-size:13px;line-height:1.65;"><strong style="color:#172033;">From:</strong> {{ $leg['pickup'] }}<br><strong style="color:#172033;">To:</strong> {{ $leg['dropoff'] }}</p>
+                                        <td colspan="2" style="border:1px solid #e4e9ef;border-top:0;padding:18px 16px 16px;">
+                                            <p style="margin:0 0 14px;color:#b17a00;font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;">{{ $leg['direction'] }} · {{ $leg['date'] }}</p>
+                                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                <tr>
+                                                    <td width="46%" style="vertical-align:top;">
+                                                        <p style="margin:0 0 5px;color:#8793a3;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">Pickup</p>
+                                                        <p style="margin:0;color:#142033;font-size:13px;font-weight:700;line-height:1.5;">{{ $leg['pickup'] }}</p>
+                                                    </td>
+                                                    <td width="8%" align="center" style="color:#f2bd3d;font-size:18px;vertical-align:middle;">→</td>
+                                                    <td width="46%" style="vertical-align:top;">
+                                                        <p style="margin:0 0 5px;color:#8793a3;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">Drop-off</p>
+                                                        <p style="margin:0;color:#142033;font-size:13px;font-weight:700;line-height:1.5;">{{ $leg['dropoff'] }}</p>
+                                                    </td>
+                                                </tr>
+                                            </table>
                                         </td>
                                     </tr>
-                                </table>
-                            @endforeach
-
-                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:18px;">
-                                @if($vehicle)<tr><td style="padding:4px 0;color:#7b8799;font-size:13px;">Vehicle</td><td align="right" style="padding:4px 0;color:#172033;font-size:13px;font-weight:700;">{{ $vehicle }}</td></tr>@endif
-                                <tr><td style="padding:4px 0;color:#7b8799;font-size:13px;">Passengers</td><td align="right" style="padding:4px 0;color:#172033;font-size:13px;font-weight:700;">{{ $passengers }}</td></tr>
-                                @if($luggage !== null)<tr><td style="padding:4px 0;color:#7b8799;font-size:13px;">Luggage</td><td align="right" style="padding:4px 0;color:#172033;font-size:13px;font-weight:700;">{{ $luggage }}</td></tr>@endif
+                                @endforeach
                             </table>
 
-                            <div style="margin-top:22px;padding:16px;background:#f7f9fb;border-radius:10px;">
-                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-                                    <tr><td style="padding:3px 0;color:#7b8799;font-size:13px;">Net amount</td><td align="right" style="padding:3px 0;color:#172033;font-size:13px;">{{ $net }}</td></tr>
-                                    @if($vat)
-                                        <tr><td style="padding:3px 0;color:#7b8799;font-size:13px;">VAT{{ $vatRate ? ' '.$vatRate : '' }}</td><td align="right" style="padding:3px 0;color:#172033;font-size:13px;">{{ $vat }}</td></tr>
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px;border:1px solid #e4e9ef;border-radius:9px;">
+                                <tr>
+                                    <td colspan="2" style="background:#f8fafc;padding:12px 16px;color:#142033;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Booking details</td>
+                                </tr>
+                                @if($vehicle)
+                                    <tr><td style="border-top:1px solid #edf0f3;padding:11px 16px;color:#7a8797;font-size:13px;">Vehicle</td><td align="right" style="border-top:1px solid #edf0f3;padding:11px 16px;color:#142033;font-size:13px;font-weight:700;">{{ $vehicle }}</td></tr>
+                                @endif
+                                <tr><td style="border-top:1px solid #edf0f3;padding:11px 16px;color:#7a8797;font-size:13px;">Passengers</td><td align="right" style="border-top:1px solid #edf0f3;padding:11px 16px;color:#142033;font-size:13px;font-weight:700;">{{ $passengers }}</td></tr>
+                                @if($luggage !== null)
+                                    <tr><td style="border-top:1px solid #edf0f3;padding:11px 16px;color:#7a8797;font-size:13px;">Luggage</td><td align="right" style="border-top:1px solid #edf0f3;padding:11px 16px;color:#142033;font-size:13px;font-weight:700;">{{ $luggage }}</td></tr>
+                                @endif
+                            </table>
+
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px;border:1px solid #e4e9ef;border-radius:9px;">
+                                <tr>
+                                    <td colspan="2" style="background:#f8fafc;padding:12px 16px;color:#142033;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Payment summary</td>
+                                </tr>
+                                <tr><td style="padding:12px 16px 5px;color:#7a8797;font-size:13px;">Net amount</td><td align="right" style="padding:12px 16px 5px;color:#142033;font-size:13px;">{{ $net }}</td></tr>
+                                @if($vat)
+                                    <tr><td style="padding:5px 16px;color:#7a8797;font-size:13px;">VAT{{ $vatRate ? ' '.$vatRate : '' }}</td><td align="right" style="padding:5px 16px;color:#142033;font-size:13px;">{{ $vat }}</td></tr>
+                                @endif
+                                <tr><td style="border-top:1px solid #e4e9ef;padding:13px 16px 14px;color:#142033;font-size:15px;font-weight:700;">Total</td><td align="right" style="border-top:1px solid #e4e9ef;padding:13px 16px 14px;color:#142033;font-size:18px;font-weight:700;">{{ $total }}</td></tr>
+                            </table>
+
+                            @if($actionUrl)
+                                <div style="padding-top:27px;text-align:center;">
+                                    <a href="{{ $actionUrl }}" style="display:inline-block;border-radius:8px;background:#f2bd3d;color:#142033;font-size:14px;font-weight:700;text-decoration:none;padding:14px 24px;">{{ $actionLabel }} &nbsp; →</a>
+                                    @if($actionNote)
+                                        <p style="margin:12px 0 0;color:#7a8797;font-size:12px;line-height:1.6;">{{ $actionNote }}</p>
                                     @endif
-                                    <tr><td style="padding:11px 0 3px;border-top:1px solid #e4e9f0;color:#172033;font-size:14px;font-weight:700;">Total</td><td align="right" style="padding:11px 0 3px;border-top:1px solid #e4e9f0;color:#172033;font-size:16px;font-weight:700;">{{ $total }}</td></tr>
-                                </table>
-                            </div>
+                                </div>
+                            @endif
                         </div>
                     </td>
                 </tr>
+
                 <tr>
-                    <td style="padding:22px 10px 0;text-align:center;">
-                        <p style="margin:0;color:#7b8799;font-size:12px;line-height:1.7;">Need help with your journey? Reply to this email or contact {{ $companyEmail ?: $brandName }}.</p>
-                        <p style="margin:8px 0 0;color:#a0a9b6;font-size:11px;line-height:1.6;">{{ $companyLegalName ?: $brandName }}
+                    <td style="padding:22px 12px 0;text-align:center;">
+                        <p style="margin:0;color:#667386;font-size:12px;line-height:1.7;">Questions about your journey? Reply to this email or contact {{ $companyEmail ?: $brandName }}.</p>
+                        <p style="margin:8px 0 0;color:#9aa5b3;font-size:11px;line-height:1.7;">{{ $companyLegalName ?: $brandName }}
                             @if($companyAddress) · {{ $companyAddress }} @endif
                             @if($companyPhone) · {{ $companyPhone }} @endif
                         </p>
