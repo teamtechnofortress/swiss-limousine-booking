@@ -52,7 +52,9 @@ final class MailSettingsService
     {
         $this->apply();
 
-        Mail::send([], [], function (Message $message) use ($to, $subject, $html, $text, $replyTo): void {
+        // Start with the plain-text body, then add the branded HTML alternative.
+        // Mail::send([], [], ...) is not a valid Laravel view configuration.
+        Mail::raw($text, function (Message $message) use ($to, $subject, $html, $text, $replyTo): void {
             $message->to($to)->subject($subject)->html($html)->text($text);
 
             if ($replyTo !== null && $replyTo !== '') {
